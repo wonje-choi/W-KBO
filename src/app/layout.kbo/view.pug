@@ -1,0 +1,32 @@
+div(class="h-screen bg-zinc-950 text-white overflow-hidden flex")
+    //- Mobile sidebar overlay
+    div(class="relative z-50 lg:hidden", *ngIf="service.status.navbar")
+        div(class="fixed inset-0 bg-black/60", (click)="service.status.toggle('navbar'); $event.stopPropagation();")
+        div(class="fixed inset-0 flex")
+            div(class="relative flex w-full max-w-[15rem] flex-1")
+                div(class="flex grow flex-col overflow-y-auto bg-zinc-900 border-r border-zinc-800")
+                    wiz-component-kbo-sidebar(style="display: contents;")
+
+    //- Desktop sidebar
+    div(class="hidden lg:flex lg:w-56 lg:flex-shrink-0 lg:flex-col bg-zinc-900 border-r border-zinc-800")
+        wiz-component-kbo-sidebar(style="display: contents;")
+
+    //- Main content area
+    div(class="flex-1 flex flex-col min-w-0 overflow-hidden")
+        //- Mobile header
+        div(class="lg:hidden flex items-center gap-3 px-4 py-3 bg-zinc-900 border-b border-zinc-800")
+            button(type="button", (click)="service.status.toggle('navbar'); $event.stopPropagation();",
+                class="p-1 text-zinc-400 hover:text-white")
+                svg(xmlns="http://www.w3.org/2000/svg", fill="none", viewBox="0 0 24 24", stroke-width="1.5", stroke="currentColor", class="size-5")
+                    path(stroke-linecap="round", stroke-linejoin="round", d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5")
+            span(class="text-sm font-bold") KBO 야구
+
+        //- Router outlet
+        div(class="flex-1 min-h-0 overflow-auto")
+            router-outlet
+
+    //- Global components
+    wiz-portal-season-modal
+    wiz-component-kbo-auth(style="display: contents;")
+    div(*ngIf="service.status.loading", class="fixed w-full h-full top-0 left-0 z-50 flex justify-center items-center bg-black/40 backdrop-blur-sm")
+        wiz-portal-season-loading-season(className="w-12 h-12 text-red-500 animate-spin duration-700")

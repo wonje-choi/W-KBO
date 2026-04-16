@@ -1,0 +1,12 @@
+{
+    "id": "page.kbo.players",
+    "mode": "page",
+    "title": "/kbo/players",
+    "namespace": "kbo.players",
+    "category": "kbo.players",
+    "viewuri": "/kbo/players",
+    "preview": "",
+    "controller": "base",
+    "layout": "layout.kbo",
+    "template": "wiz-page-kbo-players()"
+}

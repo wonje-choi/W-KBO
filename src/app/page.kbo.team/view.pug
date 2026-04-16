@@ -1,0 +1,106 @@
+div(class="h-full flex flex-col bg-zinc-950")
+    //- Loading
+    div(*ngIf="loading", class="flex items-center justify-center h-full")
+        div(class="text-zinc-500 text-[13px]") 데이터를 불러오는 중...
+
+    //- Not Found
+    div(*ngIf="!loading && !team", class="flex items-center justify-center h-full")
+        div(class="text-center")
+            p(class="text-zinc-400 text-[15px] mb-2") 팀 정보를 찾을 수 없습니다
+            a(routerLink="/kbo", class="text-red-400 text-[13px] hover:text-red-300 cursor-pointer") 메인으로 돌아가기
+
+    //- Content
+    div(*ngIf="!loading && team", class="flex-1 min-h-0 overflow-auto")
+        //- Team Header
+        div(class="px-6 pt-6 pb-4")
+            div(class="flex items-center gap-4")
+                div(class="w-16 h-16 rounded-2xl flex items-center justify-center text-2xl font-black text-white",
+                    [style]="'background-color:' + team.color")
+                    | {{team.short_name?.charAt(0)}}
+                div
+                    h1(class="text-lg font-semibold text-white") {{team.name}}
+                    div(class="flex items-center gap-3 mt-1")
+                        span(class="text-[12px] text-zinc-400") {{team.home_stadium}}
+                        span(class="text-zinc-700") |
+                        span(class="text-[12px] text-zinc-400") 창단 {{team.founded_year}}년
+
+        //- Season Stats Card
+        div(*ngIf="season", class="px-6 pb-4")
+            div(class="bg-zinc-900 rounded-xl border border-zinc-800 p-5")
+                div(class="flex items-center justify-between mb-4")
+                    h2(class="text-[15px] font-semibold text-white") 2026 시즌 성적
+                    span(class="text-[13px] font-bold px-3 py-1 rounded-full",
+                        [ngClass]="season.rank <= 3 ? 'bg-green-500/20 text-green-400' : 'bg-zinc-700/50 text-zinc-300'") {{season.rank}}위
+
+                div(class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-4")
+                    div(class="text-center")
+                        p(class="text-[11px] text-zinc-500 mb-1") 경기
+                        p(class="text-[15px] font-semibold text-white") {{season.games || 0}}
+                    div(class="text-center")
+                        p(class="text-[11px] text-zinc-500 mb-1") 승
+                        p(class="text-[15px] font-semibold text-green-400") {{season.wins || 0}}
+                    div(class="text-center")
+                        p(class="text-[11px] text-zinc-500 mb-1") 패
+                        p(class="text-[15px] font-semibold text-red-400") {{season.losses || 0}}
+                    div(class="text-center")
+                        p(class="text-[11px] text-zinc-500 mb-1") 무
+                        p(class="text-[15px] font-semibold text-zinc-300") {{season.draws || 0}}
+                    div(class="text-center")
+                        p(class="text-[11px] text-zinc-500 mb-1") 승률
+                        p(class="text-[15px] font-semibold text-white") {{season.win_rate || '.000'}}
+                    div(class="text-center")
+                        p(class="text-[11px] text-zinc-500 mb-1") 게임차
+                        p(class="text-[15px] font-semibold text-zinc-300") {{season.games_behind || '-'}}
+                    div(class="text-center")
+                        p(class="text-[11px] text-zinc-500 mb-1") 연속
+                        p(class="text-[15px] font-semibold text-zinc-300") {{season.streak || '-'}}
+
+        //- Two columns layout
+        div(class="px-6 pb-6 grid grid-cols-1 lg:grid-cols-2 gap-4")
+            //- Top Players (WAR)
+            div(class="bg-zinc-900 rounded-xl border border-zinc-800 p-5")
+                h2(class="text-[15px] font-semibold text-white mb-4") 주요 선수 (WAR 상위)
+                div(*ngIf="topPlayers.length === 0", class="text-zinc-500 text-[13px] py-4 text-center") 데이터 없음
+                div(*ngFor="let p of topPlayers; let i = index",
+                    class="flex items-center justify-between py-2",
+                    [class.border-b]="i < topPlayers.length - 1",
+                    [ngClass]="{'border-zinc-800/50': i < topPlayers.length - 1}")
+                    div(class="flex items-center gap-3")
+                        span(class="text-[11px] text-zinc-600 w-5 text-right") {{i + 1}}
+                        div
+                            p(class="text-[13px] text-zinc-200") {{p.player_name}}
+                            p(class="text-[11px] text-zinc-500") {{p.position === 'P' ? '투수' : '타자'}}
+                    div(class="text-right")
+                        p(class="text-[13px] font-semibold text-white") {{p.war}}
+                        p(class="text-[11px] text-zinc-500") WAR
+
+            //- Recent Games
+            div(class="bg-zinc-900 rounded-xl border border-zinc-800 p-5")
+                h2(class="text-[15px] font-semibold text-white mb-4") 최근 경기
+                div(*ngIf="recentGames.length === 0", class="text-zinc-500 text-[13px] py-4 text-center") 데이터 없음
+                div(*ngFor="let g of recentGames; let i = index",
+                    class="flex items-center justify-between py-2",
+                    [class.border-b]="i < recentGames.length - 1",
+                    [ngClass]="{'border-zinc-800/50': i < recentGames.length - 1}")
+                    div(class="flex items-center gap-3")
+                        span(class="text-[11px] text-zinc-600 w-16") {{g.date?.substring(5)}}
+                        span(class="text-[12px] text-zinc-300") vs {{g.home_team_id === teamId ? getTeam(g.away_team_id).short_name : getTeam(g.home_team_id).short_name}}
+                    div(class="flex items-center gap-3")
+                        span(class="text-[12px] text-zinc-400") {{g.home_team_id === teamId ? g.home_score : g.away_score}} - {{g.home_team_id === teamId ? g.away_score : g.home_score}}
+                        span(class="text-[12px] font-bold w-6 text-center",
+                            [ngClass]="getResultClass(g)") {{getResultText(g)}}
+                        span(*ngIf="!getResultText(g)", [class]="'text-[11px] ' + getStatusClass(g.status)") {{getStatusText(g.status)}}
+
+        //- 10 Year History
+        div(class="px-6 pb-6")
+            div(class="bg-zinc-900 rounded-xl border border-zinc-800 p-5")
+                h2(class="text-[15px] font-semibold text-white mb-4") 10년 순위 변동
+                div(*ngIf="historyRanks.length === 0", class="text-zinc-500 text-[13px] py-4 text-center") 데이터 없음
+                div(class="space-y-2")
+                    div(*ngFor="let h of historyRanks", class="flex items-center gap-3")
+                        span(class="text-[12px] text-zinc-500 w-10") {{h.year}}
+                        div(class="flex-1 h-6 bg-zinc-800 rounded-full overflow-hidden relative")
+                            div(class="h-full rounded-full transition-all",
+                                [ngClass]="getRankColor(h.rank)",
+                                [style]="'width:' + getRankBarWidth(h.rank)")
+                            span(class="absolute inset-0 flex items-center justify-center text-[11px] font-bold text-white") {{h.rank}}위 ({{h.wins}}승 {{h.losses}}패)

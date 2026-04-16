@@ -1,0 +1,94 @@
+div(class="h-full flex flex-col bg-zinc-950")
+    //- Header
+    div(class="flex-shrink-0 px-6 pt-6 pb-4")
+        div(class="flex items-center justify-between")
+            h1(class="text-lg font-semibold text-white") 구단 순위
+            div(class="flex items-center gap-2")
+                select([(ngModel)]="selectedYear", (ngModelChange)="onYearChange()",
+                    class="bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2 text-[13px] text-white focus:outline-none focus:border-red-500")
+                    option(*ngFor="let y of years", [value]="y") {{y}} 시즌
+
+    //- Content
+    div(class="flex-1 min-h-0 overflow-auto px-6 pb-6")
+        //- Loading
+        div(*ngIf="loading", class="flex items-center justify-center py-20")
+            div(class="text-zinc-500 text-[13px]") 데이터를 불러오는 중...
+
+        div(*ngIf="!loading")
+            //- Standings table
+            div(class="bg-zinc-900 rounded-xl border border-zinc-800 overflow-hidden")
+                div(class="overflow-x-auto")
+                    table(class="w-full min-w-[700px]")
+                        thead
+                            tr(class="border-b border-zinc-800 bg-zinc-900/80")
+                                th(class="px-4 py-3 text-left text-[11px] font-medium text-zinc-500 uppercase tracking-wider w-14") 순위
+                                th(class="px-4 py-3 text-left text-[11px] font-medium text-zinc-500 uppercase tracking-wider") 팀
+                                th(class="px-4 py-3 text-center text-[11px] font-medium text-zinc-500 uppercase tracking-wider") 경기
+                                th(class="px-4 py-3 text-center text-[11px] font-medium text-zinc-500 uppercase tracking-wider") 승
+                                th(class="px-4 py-3 text-center text-[11px] font-medium text-zinc-500 uppercase tracking-wider") 패
+                                th(class="px-4 py-3 text-center text-[11px] font-medium text-zinc-500 uppercase tracking-wider") 무
+                                th(class="px-4 py-3 text-center text-[11px] font-medium text-zinc-500 uppercase tracking-wider") 승률
+                                th(class="px-4 py-3 text-center text-[11px] font-medium text-zinc-500 uppercase tracking-wider") 게임차
+                                th(class="px-4 py-3 text-center text-[11px] font-medium text-zinc-500 uppercase tracking-wider") 연속
+                                th(class="px-4 py-3 text-center text-[11px] font-medium text-zinc-500 uppercase tracking-wider") 타율
+                                th(class="px-4 py-3 text-center text-[11px] font-medium text-zinc-500 uppercase tracking-wider") ERA
+                                th(class="px-4 py-3 text-center text-[11px] font-medium text-zinc-500 uppercase tracking-wider") 최근10
+                        tbody
+                            tr(*ngFor="let row of standings; let i = index",
+                                class="border-b border-zinc-800/50 hover:bg-zinc-800/30 transition-colors")
+                                td(class="px-4 py-3")
+                                    span(*ngIf="row.rank <= 3",
+                                        class="inline-flex items-center justify-center w-7 h-7 rounded-full text-[12px] font-bold",
+                                        [ngClass]="getMedalClass(row.rank)") {{row.rank}}
+                                    span(*ngIf="row.rank > 3", class="text-[13px] text-zinc-400 pl-2") {{row.rank}}
+                                td(class="px-4 py-3")
+                                    a([routerLink]="'/kbo/team/' + row.team_id",
+                                        class="flex items-center gap-3 hover:opacity-80 transition-opacity cursor-pointer")
+                                        div(class="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold text-white flex-shrink-0",
+                                            [style]="'background-color:' + (getTeam(row.team_id).color || '#666')")
+                                            | {{getTeam(row.team_id).short_name?.charAt(0) || '?'}}
+                                        span(class="text-[13px] text-zinc-200 font-medium hover:text-red-400 transition-colors") {{getTeam(row.team_id).name || row.team_id}}
+                                td(class="px-4 py-3 text-center text-[13px] text-zinc-400") {{row.games}}
+                                td(class="px-4 py-3 text-center text-[13px] text-zinc-200 font-medium") {{row.wins}}
+                                td(class="px-4 py-3 text-center text-[13px] text-zinc-400") {{row.losses}}
+                                td(class="px-4 py-3 text-center text-[13px] text-zinc-400") {{row.draws}}
+                                td(class="px-4 py-3 text-center text-[13px] font-medium",
+                                    [class.text-red-400]="row.rank <= 3",
+                                    [class.text-zinc-300]="row.rank > 3") {{row.win_rate}}
+                                td(class="px-4 py-3 text-center text-[13px] text-zinc-500") {{row.games_behind}}
+                                td(class="px-4 py-3 text-center text-[13px] text-zinc-400") {{row.streak || '-'}}
+                                td(class="px-4 py-3 text-center text-[13px] text-zinc-400") {{row.avg || '-'}}
+                                td(class="px-4 py-3 text-center text-[13px] text-zinc-400") {{row.era || '-'}}
+                                td(class="px-4 py-3 text-center text-[13px] text-zinc-400") {{row.recent_10 || '-'}}
+
+            //- Championship prediction (only for current year)
+            div(*ngIf="selectedYear === 2026 && predictions.length > 0", class="mt-8")
+                h2(class="text-[15px] font-semibold text-white mb-4") 2026 우승 확률 예측
+                p(class="text-[12px] text-zinc-500 mb-4") 근 10년 성적, 현재 시즌 성적, 팀 WAR, 부상 변수 등을 종합 분석한 예측입니다.
+
+                div(class="bg-zinc-900 rounded-xl border border-zinc-800 p-5")
+                    div(*ngFor="let pred of predictions; let i = index",
+                        class="flex items-center gap-3 mb-3 last:mb-0")
+                        //- Rank
+                        div(class="w-8 text-center flex-shrink-0")
+                            span(*ngIf="pred.rank <= 3",
+                                class="inline-flex items-center justify-center w-6 h-6 rounded-full text-[11px] font-bold",
+                                [ngClass]="getMedalClass(pred.rank)") {{pred.rank}}
+                            span(*ngIf="pred.rank > 3", class="text-[12px] text-zinc-500") {{pred.rank}}
+
+                        //- Team badge
+                        a([routerLink]="'/kbo/team/' + pred.team_id",
+                            class="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold text-white flex-shrink-0 hover:opacity-80 cursor-pointer",
+                            [style]="'background-color:' + (pred.color || '#666')") {{pred.short_name?.charAt(0) || '?'}}
+
+                        //- Team name
+                        div(class="w-16 flex-shrink-0")
+                            a([routerLink]="'/kbo/team/' + pred.team_id",
+                                class="text-[13px] text-zinc-300 hover:text-red-400 transition-colors cursor-pointer") {{pred.short_name}}
+
+                        //- Bar
+                        div(class="flex-1 h-7 bg-zinc-800 rounded-full overflow-hidden relative")
+                            div(class="h-full rounded-full transition-all duration-500",
+                                [style]="'width:' + getBarWidth(pred.probability) + '; background-color:' + (pred.color || '#666') + 'cc'")
+                            div(class="absolute inset-0 flex items-center justify-end pr-3")
+                                span(class="text-[12px] font-bold text-white drop-shadow") {{pred.probability}}%

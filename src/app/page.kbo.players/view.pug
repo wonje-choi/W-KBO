@@ -1,0 +1,208 @@
+div(class="h-full flex flex-col bg-zinc-950")
+    //- Header
+    div(class="flex-shrink-0 px-6 pt-6 pb-4")
+        div(class="flex items-center justify-between")
+            h1(class="text-lg font-semibold text-white") 선수 기록
+        //- Tabs
+        div(class="flex items-center gap-2 mt-3")
+            button((click)="switchTab('pitcher')", [class]="tabClass('pitcher')") 투수
+            button((click)="switchTab('hitter')", [class]="tabClass('hitter')") 타자
+
+    //- Content
+    div(class="flex-1 min-h-0 overflow-auto px-6 pb-6")
+        //- Loading
+        div(*ngIf="loading", class="flex items-center justify-center py-20")
+            div(class="text-zinc-500 text-[13px]") 데이터를 불러오는 중...
+
+        //- ==================== PITCHER TAB ====================
+        div(*ngIf="!loading && tab === 'pitcher'")
+            //- Leader cards
+            div(class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-3 mb-6")
+                div(*ngFor="let key of pitcherLeaderKeys",
+                    class="bg-zinc-900 rounded-xl border border-zinc-800 p-3 hover:border-zinc-700 transition-colors")
+                    div(class="text-[11px] text-zinc-500 mb-2") {{pitcherLeaders[key]?.label}}
+                    div(*ngIf="pitcherLeaders[key]?.players?.length > 0")
+                        div(class="flex items-center gap-2 mb-1")
+                            div(class="w-6 h-6 rounded-full flex items-center justify-center text-[8px] font-bold text-white flex-shrink-0",
+                                [style]="'background-color:' + (getTeam(pitcherLeaders[key].players[0].team_short).color || '#666')") {{getTeam(pitcherLeaders[key].players[0].team_short).short_name?.charAt(0) || '?'}}
+                            span(class="text-[13px] font-medium text-white truncate") {{pitcherLeaders[key].players[0].player_name}}
+                        div(class="text-xl font-bold text-red-400") {{pitcherLeaders[key].players[0][key]}}
+                        div(class="text-[10px] text-zinc-600 mt-1") {{getTeam(pitcherLeaders[key].players[0].team_short).short_name}}
+
+            //- Pitcher table
+            div(class="bg-zinc-900 rounded-xl border border-zinc-800 overflow-hidden")
+                div(class="overflow-x-auto")
+                    table(class="w-full min-w-[800px]")
+                        thead
+                            tr(class="border-b border-zinc-800 bg-zinc-900/80")
+                                th(class="px-3 py-3 text-left text-[11px] font-medium text-zinc-500 w-10") #
+                                th(class="px-3 py-3 text-left text-[11px] font-medium text-zinc-500") 선수
+                                th(class="px-3 py-3 text-left text-[11px] font-medium text-zinc-500") 팀
+                                th(class="px-3 py-3 text-center text-[11px] font-medium cursor-pointer hover:text-red-400 transition-colors",
+                                    (click)="sortPitcher('era')",
+                                    [class.text-red-400]="pitcherSort === 'era'",
+                                    [class.text-zinc-500]="pitcherSort !== 'era'") ERA {{getSortIcon('era', pitcherSort, pitcherOrder)}}
+                                th(class="px-3 py-3 text-center text-[11px] font-medium cursor-pointer hover:text-red-400 transition-colors",
+                                    (click)="sortPitcher('wins')",
+                                    [class.text-red-400]="pitcherSort === 'wins'",
+                                    [class.text-zinc-500]="pitcherSort !== 'wins'") 승 {{getSortIcon('wins', pitcherSort, pitcherOrder)}}
+                                th(class="px-3 py-3 text-center text-[11px] font-medium cursor-pointer hover:text-red-400 transition-colors",
+                                    (click)="sortPitcher('losses')",
+                                    [class.text-red-400]="pitcherSort === 'losses'",
+                                    [class.text-zinc-500]="pitcherSort !== 'losses'") 패 {{getSortIcon('losses', pitcherSort, pitcherOrder)}}
+                                th(class="px-3 py-3 text-center text-[11px] font-medium cursor-pointer hover:text-red-400 transition-colors",
+                                    (click)="sortPitcher('saves')",
+                                    [class.text-red-400]="pitcherSort === 'saves'",
+                                    [class.text-zinc-500]="pitcherSort !== 'saves'") SV {{getSortIcon('saves', pitcherSort, pitcherOrder)}}
+                                th(class="px-3 py-3 text-center text-[11px] font-medium cursor-pointer hover:text-red-400 transition-colors",
+                                    (click)="sortPitcher('holds')",
+                                    [class.text-red-400]="pitcherSort === 'holds'",
+                                    [class.text-zinc-500]="pitcherSort !== 'holds'") HD {{getSortIcon('holds', pitcherSort, pitcherOrder)}}
+                                th(class="px-3 py-3 text-center text-[11px] font-medium cursor-pointer hover:text-red-400 transition-colors",
+                                    (click)="sortPitcher('innings')",
+                                    [class.text-red-400]="pitcherSort === 'innings'",
+                                    [class.text-zinc-500]="pitcherSort !== 'innings'") 이닝 {{getSortIcon('innings', pitcherSort, pitcherOrder)}}
+                                th(class="px-3 py-3 text-center text-[11px] font-medium cursor-pointer hover:text-red-400 transition-colors",
+                                    (click)="sortPitcher('strikeouts')",
+                                    [class.text-red-400]="pitcherSort === 'strikeouts'",
+                                    [class.text-zinc-500]="pitcherSort !== 'strikeouts'") K {{getSortIcon('strikeouts', pitcherSort, pitcherOrder)}}
+                                th(class="px-3 py-3 text-center text-[11px] font-medium cursor-pointer hover:text-red-400 transition-colors",
+                                    (click)="sortPitcher('whip')",
+                                    [class.text-red-400]="pitcherSort === 'whip'",
+                                    [class.text-zinc-500]="pitcherSort !== 'whip'") WHIP {{getSortIcon('whip', pitcherSort, pitcherOrder)}}
+                                th(class="px-3 py-3 text-center text-[11px] font-medium cursor-pointer hover:text-red-400 transition-colors",
+                                    (click)="sortPitcher('war')",
+                                    [class.text-red-400]="pitcherSort === 'war'",
+                                    [class.text-zinc-500]="pitcherSort !== 'war'") WAR {{getSortIcon('war', pitcherSort, pitcherOrder)}}
+                        tbody
+                            tr(*ngFor="let row of pitcherTable; let i = index",
+                                class="border-b border-zinc-800/50 hover:bg-zinc-800/30 transition-colors")
+                                td(class="px-3 py-3 text-[13px] text-zinc-500") {{i + 1}}
+                                td(class="px-3 py-3 text-[13px] text-zinc-200 font-medium") {{row.player_name}}
+                                td(class="px-3 py-3")
+                                    div(class="flex items-center gap-2")
+                                        div(class="w-5 h-5 rounded-full flex items-center justify-center text-[8px] font-bold text-white",
+                                            [style]="'background-color:' + (getTeam(row.team_short).color || '#666')") {{getTeam(row.team_short).short_name?.charAt(0) || '?'}}
+                                        span(class="text-[12px] text-zinc-400") {{getTeam(row.team_short).short_name}}
+                                td(class="px-3 py-3 text-center text-[13px] font-medium",
+                                    [class.text-red-400]="pitcherSort === 'era'",
+                                    [class.text-zinc-300]="pitcherSort !== 'era'") {{row.era}}
+                                td(class="px-3 py-3 text-center text-[13px]",
+                                    [class.text-red-400]="pitcherSort === 'wins'",
+                                    [class.text-zinc-400]="pitcherSort !== 'wins'") {{row.wins}}
+                                td(class="px-3 py-3 text-center text-[13px] text-zinc-400") {{row.losses}}
+                                td(class="px-3 py-3 text-center text-[13px]",
+                                    [class.text-red-400]="pitcherSort === 'saves'",
+                                    [class.text-zinc-400]="pitcherSort !== 'saves'") {{row.saves}}
+                                td(class="px-3 py-3 text-center text-[13px]",
+                                    [class.text-red-400]="pitcherSort === 'holds'",
+                                    [class.text-zinc-400]="pitcherSort !== 'holds'") {{row.holds}}
+                                td(class="px-3 py-3 text-center text-[13px] text-zinc-400") {{row.innings}}
+                                td(class="px-3 py-3 text-center text-[13px]",
+                                    [class.text-red-400]="pitcherSort === 'strikeouts'",
+                                    [class.text-zinc-400]="pitcherSort !== 'strikeouts'") {{row.strikeouts}}
+                                td(class="px-3 py-3 text-center text-[13px]",
+                                    [class.text-red-400]="pitcherSort === 'whip'",
+                                    [class.text-zinc-400]="pitcherSort !== 'whip'") {{row.whip}}
+                                td(class="px-3 py-3 text-center text-[13px]",
+                                    [class.text-red-400]="pitcherSort === 'war'",
+                                    [class.text-zinc-400]="pitcherSort !== 'war'") {{row.war}}
+
+        //- ==================== HITTER TAB ====================
+        div(*ngIf="!loading && tab === 'hitter'")
+            //- Leader cards
+            div(class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-3 mb-6")
+                div(*ngFor="let key of hitterLeaderKeys",
+                    class="bg-zinc-900 rounded-xl border border-zinc-800 p-3 hover:border-zinc-700 transition-colors")
+                    div(class="text-[11px] text-zinc-500 mb-2") {{hitterLeaders[key]?.label}}
+                    div(*ngIf="hitterLeaders[key]?.players?.length > 0")
+                        div(class="flex items-center gap-2 mb-1")
+                            div(class="w-6 h-6 rounded-full flex items-center justify-center text-[8px] font-bold text-white flex-shrink-0",
+                                [style]="'background-color:' + (getTeam(hitterLeaders[key].players[0].team_short).color || '#666')") {{getTeam(hitterLeaders[key].players[0].team_short).short_name?.charAt(0) || '?'}}
+                            span(class="text-[13px] font-medium text-white truncate") {{hitterLeaders[key].players[0].player_name}}
+                        div(class="text-xl font-bold text-red-400") {{hitterLeaders[key].players[0][key]}}
+                        div(class="text-[10px] text-zinc-600 mt-1") {{getTeam(hitterLeaders[key].players[0].team_short).short_name}}
+
+            //- Hitter table
+            div(class="bg-zinc-900 rounded-xl border border-zinc-800 overflow-hidden")
+                div(class="overflow-x-auto")
+                    table(class="w-full min-w-[900px]")
+                        thead
+                            tr(class="border-b border-zinc-800 bg-zinc-900/80")
+                                th(class="px-3 py-3 text-left text-[11px] font-medium text-zinc-500 w-10") #
+                                th(class="px-3 py-3 text-left text-[11px] font-medium text-zinc-500") 선수
+                                th(class="px-3 py-3 text-left text-[11px] font-medium text-zinc-500") 팀
+                                th(class="px-3 py-3 text-center text-[11px] font-medium cursor-pointer hover:text-red-400 transition-colors",
+                                    (click)="sortHitter('avg')",
+                                    [class.text-red-400]="hitterSort === 'avg'",
+                                    [class.text-zinc-500]="hitterSort !== 'avg'") 타율 {{getSortIcon('avg', hitterSort, hitterOrder)}}
+                                th(class="px-3 py-3 text-center text-[11px] font-medium cursor-pointer hover:text-red-400 transition-colors",
+                                    (click)="sortHitter('home_runs')",
+                                    [class.text-red-400]="hitterSort === 'home_runs'",
+                                    [class.text-zinc-500]="hitterSort !== 'home_runs'") HR {{getSortIcon('home_runs', hitterSort, hitterOrder)}}
+                                th(class="px-3 py-3 text-center text-[11px] font-medium cursor-pointer hover:text-red-400 transition-colors",
+                                    (click)="sortHitter('rbis')",
+                                    [class.text-red-400]="hitterSort === 'rbis'",
+                                    [class.text-zinc-500]="hitterSort !== 'rbis'") 타점 {{getSortIcon('rbis', hitterSort, hitterOrder)}}
+                                th(class="px-3 py-3 text-center text-[11px] font-medium cursor-pointer hover:text-red-400 transition-colors",
+                                    (click)="sortHitter('hits')",
+                                    [class.text-red-400]="hitterSort === 'hits'",
+                                    [class.text-zinc-500]="hitterSort !== 'hits'") 안타 {{getSortIcon('hits', hitterSort, hitterOrder)}}
+                                th(class="px-3 py-3 text-center text-[11px] font-medium cursor-pointer hover:text-red-400 transition-colors",
+                                    (click)="sortHitter('stolen_bases')",
+                                    [class.text-red-400]="hitterSort === 'stolen_bases'",
+                                    [class.text-zinc-500]="hitterSort !== 'stolen_bases'") 도루 {{getSortIcon('stolen_bases', hitterSort, hitterOrder)}}
+                                th(class="px-3 py-3 text-center text-[11px] font-medium cursor-pointer hover:text-red-400 transition-colors",
+                                    (click)="sortHitter('obp')",
+                                    [class.text-red-400]="hitterSort === 'obp'",
+                                    [class.text-zinc-500]="hitterSort !== 'obp'") 출루율 {{getSortIcon('obp', hitterSort, hitterOrder)}}
+                                th(class="px-3 py-3 text-center text-[11px] font-medium cursor-pointer hover:text-red-400 transition-colors",
+                                    (click)="sortHitter('slg')",
+                                    [class.text-red-400]="hitterSort === 'slg'",
+                                    [class.text-zinc-500]="hitterSort !== 'slg'") 장타율 {{getSortIcon('slg', hitterSort, hitterOrder)}}
+                                th(class="px-3 py-3 text-center text-[11px] font-medium cursor-pointer hover:text-red-400 transition-colors",
+                                    (click)="sortHitter('ops')",
+                                    [class.text-red-400]="hitterSort === 'ops'",
+                                    [class.text-zinc-500]="hitterSort !== 'ops'") OPS {{getSortIcon('ops', hitterSort, hitterOrder)}}
+                                th(class="px-3 py-3 text-center text-[11px] font-medium cursor-pointer hover:text-red-400 transition-colors",
+                                    (click)="sortHitter('wrc_plus')",
+                                    [class.text-red-400]="hitterSort === 'wrc_plus'",
+                                    [class.text-zinc-500]="hitterSort !== 'wrc_plus'") wRC+ {{getSortIcon('wrc_plus', hitterSort, hitterOrder)}}
+                                th(class="px-3 py-3 text-center text-[11px] font-medium cursor-pointer hover:text-red-400 transition-colors",
+                                    (click)="sortHitter('war')",
+                                    [class.text-red-400]="hitterSort === 'war'",
+                                    [class.text-zinc-500]="hitterSort !== 'war'") WAR {{getSortIcon('war', hitterSort, hitterOrder)}}
+                        tbody
+                            tr(*ngFor="let row of hitterTable; let i = index",
+                                class="border-b border-zinc-800/50 hover:bg-zinc-800/30 transition-colors")
+                                td(class="px-3 py-3 text-[13px] text-zinc-500") {{i + 1}}
+                                td(class="px-3 py-3 text-[13px] text-zinc-200 font-medium") {{row.player_name}}
+                                td(class="px-3 py-3")
+                                    div(class="flex items-center gap-2")
+                                        div(class="w-5 h-5 rounded-full flex items-center justify-center text-[8px] font-bold text-white",
+                                            [style]="'background-color:' + (getTeam(row.team_short).color || '#666')") {{getTeam(row.team_short).short_name?.charAt(0) || '?'}}
+                                        span(class="text-[12px] text-zinc-400") {{getTeam(row.team_short).short_name}}
+                                td(class="px-3 py-3 text-center text-[13px] font-medium",
+                                    [class.text-red-400]="hitterSort === 'avg'",
+                                    [class.text-zinc-300]="hitterSort !== 'avg'") {{row.avg}}
+                                td(class="px-3 py-3 text-center text-[13px]",
+                                    [class.text-red-400]="hitterSort === 'home_runs'",
+                                    [class.text-zinc-400]="hitterSort !== 'home_runs'") {{row.home_runs}}
+                                td(class="px-3 py-3 text-center text-[13px]",
+                                    [class.text-red-400]="hitterSort === 'rbis'",
+                                    [class.text-zinc-400]="hitterSort !== 'rbis'") {{row.rbis}}
+                                td(class="px-3 py-3 text-center text-[13px] text-zinc-400") {{row.hits}}
+                                td(class="px-3 py-3 text-center text-[13px]",
+                                    [class.text-red-400]="hitterSort === 'stolen_bases'",
+                                    [class.text-zinc-400]="hitterSort !== 'stolen_bases'") {{row.stolen_bases}}
+                                td(class="px-3 py-3 text-center text-[13px] text-zinc-400") {{row.obp}}
+                                td(class="px-3 py-3 text-center text-[13px] text-zinc-400") {{row.slg}}
+                                td(class="px-3 py-3 text-center text-[13px]",
+                                    [class.text-red-400]="hitterSort === 'ops'",
+                                    [class.text-zinc-400]="hitterSort !== 'ops'") {{row.ops}}
+                                td(class="px-3 py-3 text-center text-[13px]",
+                                    [class.text-red-400]="hitterSort === 'wrc_plus'",
+                                    [class.text-zinc-400]="hitterSort !== 'wrc_plus'") {{row.wrc_plus}}
+                                td(class="px-3 py-3 text-center text-[13px]",
+                                    [class.text-red-400]="hitterSort === 'war'",
+                                    [class.text-zinc-400]="hitterSort !== 'war'") {{row.war}}

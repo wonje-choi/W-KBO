@@ -1,0 +1,12 @@
+{
+    "id": "layout.kbo",
+    "mode": "layout",
+    "title": "kbo",
+    "namespace": "kbo",
+    "category": "kbo",
+    "viewuri": "",
+    "preview": "",
+    "controller": "base",
+    "layout": "",
+    "template": "wiz-layout-kbo()"
+}

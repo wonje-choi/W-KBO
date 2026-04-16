@@ -1,0 +1,8 @@
+{
+    "id": "seed",
+    "title": "seed",
+    "route": "/kbo/api/seed",
+    "category": "",
+    "viewuri": "",
+    "controller": ""
+}

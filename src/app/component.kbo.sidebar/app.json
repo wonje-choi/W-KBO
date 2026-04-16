@@ -1,0 +1,12 @@
+{
+    "id": "component.kbo.sidebar",
+    "mode": "component",
+    "title": "kbo.sidebar",
+    "namespace": "kbo.sidebar",
+    "category": "kbo.sidebar",
+    "viewuri": "",
+    "preview": "",
+    "controller": "base",
+    "layout": "",
+    "template": "wiz-component-kbo-sidebar()"
+}

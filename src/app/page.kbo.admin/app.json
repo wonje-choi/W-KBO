@@ -1,0 +1,12 @@
+{
+    "id": "page.kbo.admin",
+    "mode": "page",
+    "title": "/kbo/admin",
+    "namespace": "kbo.admin",
+    "category": "kbo.admin",
+    "viewuri": "/kbo/admin/:tab?",
+    "preview": "",
+    "controller": "admin",
+    "layout": "layout.kbo",
+    "template": "wiz-page-kbo-admin()"
+}

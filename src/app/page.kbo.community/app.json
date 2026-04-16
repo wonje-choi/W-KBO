@@ -1,0 +1,12 @@
+{
+    "id": "page.kbo.community",
+    "mode": "page",
+    "title": "/kbo/community",
+    "namespace": "kbo.community",
+    "category": "kbo.community",
+    "viewuri": "/kbo/community/:tab?",
+    "preview": "",
+    "controller": "base",
+    "layout": "layout.kbo",
+    "template": "wiz-page-kbo-community()"
+}

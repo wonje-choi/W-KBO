@@ -1,0 +1,12 @@
+{
+    "id": "page.kbo.main",
+    "mode": "page",
+    "title": "/kbo",
+    "namespace": "kbo.main",
+    "category": "kbo.main",
+    "viewuri": "/kbo",
+    "preview": "",
+    "controller": "base",
+    "layout": "layout.kbo",
+    "template": "wiz-page-kbo-main()"
+}

@@ -1,0 +1,130 @@
+div(class="h-full flex flex-col bg-zinc-950")
+    //- Header
+    div(class="flex-shrink-0 px-6 pt-6 pb-4")
+        div(class="flex items-center justify-between")
+            h1(class="text-lg font-semibold text-white") ⚾ 승부 예측
+            div(*ngIf="service.auth.session?.id", class="flex items-center gap-2 bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-1")
+                span(class="text-[11px] text-zinc-400") 보유
+                span(class="text-[13px] font-bold text-yellow-400") {{userBalance}}P
+
+        //- Date tabs
+        div(class="mt-3 overflow-x-auto")
+            div(class="flex items-center gap-1")
+                button(*ngFor="let dt of dateTabs", (click)="selectDate(dt.date)", [class]="dateTabClass(dt.date)") {{dt.label}}
+
+    //- Content
+    div(class="flex-1 min-h-0 overflow-auto px-6 pb-6")
+        div(*ngIf="loading", class="flex items-center justify-center py-20")
+            div(class="text-zinc-500 text-[13px]") 데이터를 불러오는 중...
+
+        div(*ngIf="!loading", class="flex flex-col lg:flex-row gap-6")
+            //- Games section
+            div(class="flex-1")
+                //- No games
+                div(*ngIf="games.length === 0", class="text-center py-16")
+                    p(class="text-zinc-500 text-[13px]") 이 날에는 예측 가능한 경기가 없습니다.
+
+                //- Game cards
+                div(class="space-y-4")
+                    div(*ngFor="let game of games",
+                        class="bg-zinc-900 rounded-xl border border-zinc-800 p-5")
+                        //- Status & time
+                        div(class="flex items-center justify-between mb-4")
+                            div(class="flex items-center gap-2")
+                                span(class="text-[11px] text-zinc-500") {{game.time || ''}}
+                                span(*ngIf="game.inning && game.status === 'playing'",
+                                    class="text-[11px] text-green-400 font-medium") {{game.inning}}
+                            div(class="flex items-center gap-2")
+                                span(*ngIf="game.status === 'scheduled'", class="text-[11px] text-yellow-400") 예측 가능
+                                span(*ngIf="game.status === 'playing'", class="text-[11px] text-green-400 animate-pulse") 진행중
+                                span(*ngIf="game.status === 'finished'", class="text-[11px] text-zinc-500") 종료
+                                span(class="text-[11px] text-zinc-600") 참여 {{(getCount(game.id).home || 0) + (getCount(game.id).away || 0)}}명
+
+                        //- Teams matchup
+                        div(class="flex items-center justify-between")
+                            //- Away team
+                            div(class="flex-1")
+                                div(class="flex items-center gap-3")
+                                    div(class="w-10 h-10 rounded-full flex items-center justify-center text-[12px] font-bold text-white flex-shrink-0",
+                                        [style]="'background-color:' + (getTeam(game.away_team_id).color || '#666')") {{getTeam(game.away_team_id).short_name?.charAt(0) || '?'}}
+                                    div
+                                        p(class="text-[13px] font-medium text-zinc-200") {{getTeam(game.away_team_id).short_name}}
+                                        p(class="text-[11px] text-zinc-500") AI {{getPred(game.id).away_pct}}%
+                                        p(class="text-[11px] text-amber-500 font-medium") x{{getOdds(game.id).away}}
+
+                            //- VS
+                            div(class="px-4")
+                                div(*ngIf="game.status === 'scheduled'", class="text-zinc-600 text-sm font-bold") VS
+                                div(*ngIf="game.status !== 'scheduled'", class="text-center")
+                                    span(class="text-lg font-bold text-white") {{game.away_score}} : {{game.home_score}}
+
+                            //- Home team
+                            div(class="flex-1")
+                                div(class="flex items-center justify-end gap-3")
+                                    div
+                                        p(class="text-[13px] font-medium text-zinc-200 text-right") {{getTeam(game.home_team_id).short_name}}
+                                        p(class="text-[11px] text-zinc-500 text-right") AI {{getPred(game.id).home_pct}}%
+                                        p(class="text-[11px] text-amber-500 font-medium text-right") x{{getOdds(game.id).home}}
+                                    div(class="w-10 h-10 rounded-full flex items-center justify-center text-[12px] font-bold text-white flex-shrink-0",
+                                        [style]="'background-color:' + (getTeam(game.home_team_id).color || '#666')") {{getTeam(game.home_team_id).short_name?.charAt(0) || '?'}}
+
+                        //- AI prediction bar
+                        div(class="mt-3 h-2 rounded-full overflow-hidden flex bg-zinc-800")
+                            div(class="h-full transition-all duration-300",
+                                [style]="'width:' + getPred(game.id).away_pct + '%; background-color:' + (getTeam(game.away_team_id).color || '#666')")
+                            div(class="h-full transition-all duration-300",
+                                [style]="'width:' + getPred(game.id).home_pct + '%; background-color:' + (getTeam(game.home_team_id).color || '#666')")
+
+                        //- Betting section (only for predictable games)
+                        div(*ngIf="canPredict(game)", class="mt-4")
+                            //- Bet amount selector
+                            div(class="flex items-center gap-2 mb-3")
+                                span(class="text-[11px] text-zinc-400 flex-shrink-0") 베팅
+                                div(class="flex items-center gap-1 flex-1")
+                                    button(*ngFor="let opt of betOptions",
+                                        (click)="selectBet(game.id, opt)",
+                                        class="px-3 py-1 rounded-md text-[11px] font-medium transition-colors border",
+                                        [ngClass]="{'bg-yellow-500/20 border-yellow-500/50 text-yellow-400': getBetAmount(game.id) === opt, 'bg-zinc-800 border-zinc-700 text-zinc-400 hover:border-zinc-600': getBetAmount(game.id) !== opt}") {{opt}}P
+                                span(*ngIf="getBetAmount(game.id) > 0",
+                                    class="text-[11px] text-zinc-500 flex-shrink-0") 예상 적중
+                                span(*ngIf="getBetAmount(game.id) > 0",
+                                    class="text-[11px] text-green-400 font-medium flex-shrink-0") ~{{(getBetAmount(game.id) * 2)}}P
+
+                            //- Prediction buttons
+                            div(class="flex items-center gap-3")
+                                button((click)="predict(game.id, game.away_team_id)",
+                                    class="flex-1 py-2 rounded-lg border text-[13px] font-medium transition-colors hover:opacity-80",
+                                    [style]="'border-color:' + (getTeam(game.away_team_id).color || '#666') + '60; color:' + (getTeam(game.away_team_id).color || '#ccc')") {{getTeam(game.away_team_id).short_name}} 승
+                                button((click)="predict(game.id, game.home_team_id)",
+                                    class="flex-1 py-2 rounded-lg border text-[13px] font-medium transition-colors hover:opacity-80",
+                                    [style]="'border-color:' + (getTeam(game.home_team_id).color || '#666') + '60; color:' + (getTeam(game.home_team_id).color || '#ccc')") {{getTeam(game.home_team_id).short_name}} 승
+
+                        //- Already predicted
+                        div(*ngIf="getUserPred(game.id)", class="mt-3")
+                            div(class="flex items-center justify-between bg-zinc-800/50 rounded-lg px-3 py-2")
+                                span(class="text-[12px] text-green-400")
+                                    | ✓ {{getTeam(getUserPred(game.id).winner_id).short_name}} 승 예측 완료
+                                span(*ngIf="getUserPred(game.id).bet_amount > 0",
+                                    class="text-[12px] text-yellow-400 font-medium") {{getUserPred(game.id).bet_amount}}P 베팅
+
+            //- Ranking sidebar
+            div(class="lg:w-72 flex-shrink-0")
+                div(class="bg-zinc-900 rounded-xl border border-zinc-800 p-4")
+                    h3(class="text-[14px] font-semibold text-white mb-3") 예측 랭킹
+                    div(*ngIf="ranking.length === 0", class="text-center py-6")
+                        p(class="text-zinc-600 text-[12px]") 아직 랭킹 데이터가 없습니다.
+                    div(*ngIf="ranking.length > 0", class="space-y-2")
+                        div(*ngFor="let r of ranking; let i = index",
+                            class="flex items-center gap-3 px-2 py-2 rounded-lg",
+                            [ngClass]="{'bg-zinc-800/50': i < 3}")
+                            span(class="w-6 text-center text-[12px] font-bold flex-shrink-0",
+                                [class.text-yellow-400]="i === 0",
+                                [class.text-zinc-400]="i === 1",
+                                [class.text-amber-600]="i === 2",
+                                [class.text-zinc-600]="i > 2") {{i + 1}}
+                            div(class="flex-1 min-w-0")
+                                p(class="text-[12px] text-zinc-300 truncate") {{r.user_name}}
+                                p(class="text-[10px] text-zinc-600") {{r.correct}}/{{r.total}} 적중
+                            div(class="text-right")
+                                span(class="text-[12px] font-medium text-red-400") {{r.accuracy}}%
+                                p(*ngIf="r.total_earned > 0", class="text-[10px] text-yellow-400") +{{r.total_earned}}P

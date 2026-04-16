@@ -1,0 +1,12 @@
+{
+    "id": "page.kbo.team",
+    "mode": "page",
+    "title": "/kbo/team/:id",
+    "namespace": "kbo.team",
+    "category": "kbo.team",
+    "viewuri": "/kbo/team/:id",
+    "preview": "",
+    "controller": "base",
+    "layout": "layout.kbo",
+    "template": "wiz-page-kbo-team()"
+}

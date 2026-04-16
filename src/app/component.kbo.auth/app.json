@@ -1,0 +1,12 @@
+{
+    "id": "component.kbo.auth",
+    "mode": "component",
+    "title": "kbo.auth",
+    "namespace": "kbo.auth",
+    "category": "kbo.auth",
+    "viewuri": "",
+    "preview": "",
+    "controller": "base",
+    "layout": "",
+    "template": "wiz-component-kbo-auth()"
+}

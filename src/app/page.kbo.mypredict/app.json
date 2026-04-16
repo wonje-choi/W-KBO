@@ -1,0 +1,12 @@
+{
+    "id": "page.kbo.mypredict",
+    "mode": "page",
+    "title": "/kbo/mypredict",
+    "namespace": "kbo.mypredict",
+    "category": "kbo.mypredict",
+    "viewuri": "/kbo/mypredict",
+    "preview": "",
+    "controller": "user",
+    "layout": "layout.kbo",
+    "template": "wiz-page-kbo-mypredict()"
+}

@@ -1,0 +1,12 @@
+{
+    "id": "page.kbo.standings",
+    "mode": "page",
+    "title": "/kbo/standings",
+    "namespace": "kbo.standings",
+    "category": "kbo.standings",
+    "viewuri": "/kbo/standings",
+    "preview": "",
+    "controller": "base",
+    "layout": "layout.kbo",
+    "template": "wiz-page-kbo-standings()"
+}

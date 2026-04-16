@@ -1,0 +1,240 @@
+div(class="h-full flex flex-col bg-zinc-950")
+    //- Header
+    div(class="flex-shrink-0 px-6 pt-6 pb-4")
+        h1(class="text-lg font-semibold text-white") 관리자
+        div(class="flex items-center gap-2 mt-3")
+            button(*ngFor="let t of tabs", (click)="service.href('/kbo/admin/' + t.id)", [class]="tabClass(t.id)") {{t.label}}
+
+    //- Content
+    div(class="flex-1 min-h-0 overflow-auto px-6 pb-6")
+        div(*ngIf="loading", class="flex items-center justify-center py-20")
+            div(class="text-zinc-500 text-[13px]") 데이터를 불러오는 중...
+
+        //- ==================== DASHBOARD ====================
+        div(*ngIf="!loading && tab === 'dashboard'")
+            div(class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4")
+                div(class="bg-zinc-900 rounded-xl border border-zinc-800 p-5")
+                    div(class="text-[11px] text-zinc-500 uppercase tracking-wide mb-1") 총 게시글
+                    div(class="text-2xl font-bold text-white") {{stats.total_posts || 0}}
+                div(class="bg-zinc-900 rounded-xl border border-zinc-800 p-5")
+                    div(class="text-[11px] text-zinc-500 uppercase tracking-wide mb-1") 총 예측
+                    div(class="text-2xl font-bold text-white") {{stats.total_predictions || 0}}
+                div(class="bg-zinc-900 rounded-xl border border-zinc-800 p-5")
+                    div(class="text-[11px] text-zinc-500 uppercase tracking-wide mb-1") 오늘 경기
+                    div(class="text-2xl font-bold text-white") {{stats.today_games || 0}}
+                div(class="bg-zinc-900 rounded-xl border border-zinc-800 p-5")
+                    div(class="text-[11px] text-zinc-500 uppercase tracking-wide mb-1") 등록 팀
+                    div(class="text-2xl font-bold text-white") {{stats.total_teams || 0}}
+                div(class="bg-zinc-900 rounded-xl border border-zinc-800 p-5")
+                    div(class="text-[11px] text-zinc-500 uppercase tracking-wide mb-1") 가입 유저
+                    div(class="text-2xl font-bold text-white") {{stats.total_users || 0}}
+
+        //- ==================== COMMUNITY ====================
+        div(*ngIf="!loading && tab === 'community'")
+            div(class="bg-zinc-900 rounded-xl border border-zinc-800 overflow-hidden")
+                table(class="w-full")
+                    thead
+                        tr(class="border-b border-zinc-800")
+                            th(class="px-4 py-3 text-left text-[11px] font-medium text-zinc-500") 제목
+                            th(class="px-4 py-3 text-left text-[11px] font-medium text-zinc-500") 작성자
+                            th(class="px-4 py-3 text-center text-[11px] font-medium text-zinc-500") 상태
+                            th(class="px-4 py-3 text-center text-[11px] font-medium text-zinc-500") 날짜
+                            th(class="px-4 py-3 text-center text-[11px] font-medium text-zinc-500 w-20")
+                    tbody
+                        tr(*ngFor="let p of posts", class="border-b border-zinc-800/50 hover:bg-zinc-800/30")
+                            td(class="px-4 py-3 text-[13px] text-zinc-200 truncate max-w-xs") {{p.title}}
+                            td(class="px-4 py-3 text-[13px] text-zinc-400") {{p.author_name}}
+                            td(class="px-4 py-3 text-center text-[12px]",
+                                [ngClass]="{'text-green-400': p.status === 'active', 'text-red-400': p.status === 'deleted', 'text-zinc-500': p.status !== 'active' && p.status !== 'deleted'}") {{p.status}}
+                            td(class="px-4 py-3 text-center text-[12px] text-zinc-500") {{formatDate(p.created)}}
+                            td(class="px-4 py-3 text-center")
+                                button(*ngIf="p.status === 'active'", (click)="deletePost(p.id)",
+                                    class="text-[11px] text-red-400 hover:text-red-300") 삭제
+
+        //- ==================== DATA ====================
+        div(*ngIf="!loading && tab === 'data'")
+            //- Seed section
+            div(class="bg-zinc-900 rounded-xl border border-zinc-800 p-5 mb-6")
+                h3(class="text-[14px] font-semibold text-white mb-2") 데이터 시드
+                p(class="text-[12px] text-zinc-500 mb-3") 구단, 선수, 시즌 성적 등 초기 데이터를 생성합니다.
+                div(class="flex items-center gap-3")
+                    button((click)="runSeed()",
+                        class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-[13px] font-medium transition-colors") 시드 실행
+                    span(*ngIf="seedStatus", class="text-[12px] text-zinc-400") {{seedStatus}}
+
+            //- Sync section
+            div(class="bg-zinc-900 rounded-xl border border-zinc-800 p-5 mb-6")
+                h3(class="text-[14px] font-semibold text-white mb-2") KBO 공식 데이터 동기화
+                p(class="text-[12px] text-zinc-500 mb-4") koreabaseball.com에서 실시간 데이터를 가져옵니다.
+
+                div(class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4")
+                    //- 팀 순위
+                    div(class="p-4 rounded-lg bg-zinc-800/50 border border-zinc-700/50")
+                        div(class="flex items-center gap-2 mb-2")
+                            svg(xmlns="http://www.w3.org/2000/svg", fill="none", viewBox="0 0 24 24", stroke-width="1.5", stroke="currentColor", class="size-4 text-amber-400")
+                                path(stroke-linecap="round", stroke-linejoin="round", d="M16.5 18.75h-9m9 0a3 3 0 0 1 3 3h-15a3 3 0 0 1 3-3m9 0v-4.5A3.375 3.375 0 0 0 13.125 10.875h-2.25A3.375 3.375 0 0 0 7.5 14.25v4.5m6-6V6.375a3.375 3.375 0 0 0-3.375-3.375h-.75")
+                            span(class="text-[13px] font-medium text-white") 팀 순위
+                        p(class="text-[11px] text-zinc-500 mb-3") 10개 팀의 순위, 승률, 게임차 등
+                        div(class="flex items-center gap-2")
+                            button((click)="syncData('standings')", [disabled]="syncing.standings",
+                                class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-[12px] font-medium transition-colors") {{syncing.standings ? '동기화 중...' : '동기화'}}
+                            span(*ngIf="syncStatus.standings", class="text-[11px]",
+                                [ngClass]="{'text-green-400': syncStatus.standings.indexOf('완료') >= 0 || syncStatus.standings.indexOf('건') >= 0, 'text-red-400': syncStatus.standings.indexOf('실패') >= 0, 'text-zinc-400': syncStatus.standings.indexOf('중') >= 0}") {{syncStatus.standings}}
+                        div(*ngIf="getLastSync('standings')", class="mt-2 text-[10px] text-zinc-600") 마지막: {{getLastSync('standings')}}
+
+                    //- 타자 기록
+                    div(class="p-4 rounded-lg bg-zinc-800/50 border border-zinc-700/50")
+                        div(class="flex items-center gap-2 mb-2")
+                            svg(xmlns="http://www.w3.org/2000/svg", fill="none", viewBox="0 0 24 24", stroke-width="1.5", stroke="currentColor", class="size-4 text-green-400")
+                                path(stroke-linecap="round", stroke-linejoin="round", d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0")
+                            span(class="text-[13px] font-medium text-white") 타자 기록
+                        p(class="text-[11px] text-zinc-500 mb-3") 타율, 홈런, 타점 등 상위 30명
+                        div(class="flex items-center gap-2")
+                            button((click)="syncData('hitters')", [disabled]="syncing.hitters",
+                                class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-[12px] font-medium transition-colors") {{syncing.hitters ? '동기화 중...' : '동기화'}}
+                            span(*ngIf="syncStatus.hitters", class="text-[11px]",
+                                [ngClass]="{'text-green-400': syncStatus.hitters.indexOf('완료') >= 0 || syncStatus.hitters.indexOf('건') >= 0, 'text-red-400': syncStatus.hitters.indexOf('실패') >= 0, 'text-zinc-400': syncStatus.hitters.indexOf('중') >= 0}") {{syncStatus.hitters}}
+                        div(*ngIf="getLastSync('hitters')", class="mt-2 text-[10px] text-zinc-600") 마지막: {{getLastSync('hitters')}}
+
+                    //- 투수 기록
+                    div(class="p-4 rounded-lg bg-zinc-800/50 border border-zinc-700/50")
+                        div(class="flex items-center gap-2 mb-2")
+                            svg(xmlns="http://www.w3.org/2000/svg", fill="none", viewBox="0 0 24 24", stroke-width="1.5", stroke="currentColor", class="size-4 text-blue-400")
+                                path(stroke-linecap="round", stroke-linejoin="round", d="M15.362 5.214A8.252 8.252 0 0 1 12 21 8.25 8.25 0 0 1 6.038 7.047 8.287 8.287 0 0 0 9 9.601a8.983 8.983 0 0 1 3.361-6.867 8.21 8.21 0 0 0 3 2.48Z")
+                            span(class="text-[13px] font-medium text-white") 투수 기록
+                        p(class="text-[11px] text-zinc-500 mb-3") ERA, 승, 패, 세이브, 탈삼진 등 상위 30명
+                        div(class="flex items-center gap-2")
+                            button((click)="syncData('pitchers')", [disabled]="syncing.pitchers",
+                                class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-[12px] font-medium transition-colors") {{syncing.pitchers ? '동기화 중...' : '동기화'}}
+                            span(*ngIf="syncStatus.pitchers", class="text-[11px]",
+                                [ngClass]="{'text-green-400': syncStatus.pitchers.indexOf('완료') >= 0 || syncStatus.pitchers.indexOf('건') >= 0, 'text-red-400': syncStatus.pitchers.indexOf('실패') >= 0, 'text-zinc-400': syncStatus.pitchers.indexOf('중') >= 0}") {{syncStatus.pitchers}}
+                        div(*ngIf="getLastSync('pitchers')", class="mt-2 text-[10px] text-zinc-600") 마지막: {{getLastSync('pitchers')}}
+
+                    //- 경기 일정
+                    div(class="p-4 rounded-lg bg-zinc-800/50 border border-zinc-700/50")
+                        div(class="flex items-center gap-2 mb-2")
+                            svg(xmlns="http://www.w3.org/2000/svg", fill="none", viewBox="0 0 24 24", stroke-width="1.5", stroke="currentColor", class="size-4 text-red-400")
+                                path(stroke-linecap="round", stroke-linejoin="round", d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5")
+                            span(class="text-[13px] font-medium text-white") 경기 일정
+                        p(class="text-[11px] text-zinc-500 mb-3") 오늘 경기 일정 및 결과
+                        div(class="flex items-center gap-2")
+                            button((click)="syncData('games')", [disabled]="syncing.games",
+                                class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-[12px] font-medium transition-colors") {{syncing.games ? '동기화 중...' : '동기화'}}
+                            span(*ngIf="syncStatus.games", class="text-[11px]",
+                                [ngClass]="{'text-green-400': syncStatus.games.indexOf('완료') >= 0 || syncStatus.games.indexOf('건') >= 0, 'text-red-400': syncStatus.games.indexOf('실패') >= 0, 'text-zinc-400': syncStatus.games.indexOf('중') >= 0}") {{syncStatus.games}}
+                        div(*ngIf="getLastSync('games')", class="mt-2 text-[10px] text-zinc-600") 마지막: {{getLastSync('games')}}
+
+                //- 전체 동기화 버튼
+                div(class="flex items-center gap-3 pt-2")
+                    button((click)="syncData('all')", [disabled]="syncing.all",
+                        class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-[13px] font-medium transition-colors") {{syncing.all ? '전체 동기화 중...' : '전체 동기화'}}
+                    span(*ngIf="syncStatus.all", class="text-[12px]",
+                        [ngClass]="{'text-green-400': syncStatus.all.indexOf('완료') >= 0, 'text-red-400': syncStatus.all.indexOf('실패') >= 0, 'text-zinc-400': syncStatus.all.indexOf('중') >= 0}") {{syncStatus.all}}
+                    div(*ngIf="getLastSync('all')", class="text-[10px] text-zinc-600") 마지막: {{getLastSync('all')}}
+
+            //- Recent games
+            div(class="bg-zinc-900 rounded-xl border border-zinc-800 p-5")
+                h3(class="text-[14px] font-semibold text-white mb-3") 최근 경기 결과 관리
+                div(*ngIf="games.length === 0", class="text-center py-6")
+                    p(class="text-zinc-600 text-[12px]") 등록된 경기가 없습니다. 먼저 데이터 시드를 실행하세요.
+                div(class="space-y-3")
+                    div(*ngFor="let g of games",
+                        class="flex items-center gap-3 p-3 rounded-lg bg-zinc-800/50")
+                        span(class="text-[12px] text-zinc-500 w-24 flex-shrink-0") {{g.date}}
+                        span(class="text-[12px] text-zinc-300 w-16 flex-shrink-0") {{g.away_team_id}}
+                        input([(ngModel)]="g.away_score", type="number",
+                            class="w-12 bg-zinc-700 border border-zinc-600 rounded px-2 py-1 text-[12px] text-white text-center focus:outline-none")
+                        span(class="text-zinc-600") :
+                        input([(ngModel)]="g.home_score", type="number",
+                            class="w-12 bg-zinc-700 border border-zinc-600 rounded px-2 py-1 text-[12px] text-white text-center focus:outline-none")
+                        span(class="text-[12px] text-zinc-300 w-16 flex-shrink-0") {{g.home_team_id}}
+                        select([(ngModel)]="g.status",
+                            class="bg-zinc-700 border border-zinc-600 rounded px-2 py-1 text-[12px] text-white focus:outline-none")
+                            option(value="scheduled") 예정
+                            option(value="playing") 진행중
+                            option(value="finished") 종료
+                            option(value="cancelled") 취소
+                        button((click)="updateGameScore(g)",
+                            class="px-3 py-1 rounded bg-zinc-700 hover:bg-zinc-600 text-[11px] text-zinc-300 transition-colors") 저장
+
+        //- ==================== POINT ====================
+        div(*ngIf="!loading && tab === 'point'")
+            //- Point Adjust Section
+            div(id="adjust-section", class="bg-zinc-900 rounded-xl border border-zinc-800 p-5 mb-6")
+                h3(class="text-[14px] font-semibold text-white mb-3") 포인트 지급/차감
+                div(class="grid grid-cols-1 sm:grid-cols-4 gap-3")
+                    div
+                        label(class="text-[11px] text-zinc-500 mb-1 block") 사용자 ID
+                        input([(ngModel)]="adjustUserId", type="text", placeholder="사용자 ID",
+                            class="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2 text-[13px] text-white placeholder-zinc-600 focus:outline-none focus:border-zinc-500")
+                    div
+                        label(class="text-[11px] text-zinc-500 mb-1 block") 금액 (음수: 차감)
+                        input([(ngModel)]="adjustAmount", type="number", placeholder="0",
+                            class="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2 text-[13px] text-white placeholder-zinc-600 focus:outline-none focus:border-zinc-500")
+                    div
+                        label(class="text-[11px] text-zinc-500 mb-1 block") 사유
+                        input([(ngModel)]="adjustReason", type="text", placeholder="관리자 조정",
+                            class="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2 text-[13px] text-white placeholder-zinc-600 focus:outline-none focus:border-zinc-500")
+                    div(class="flex items-end")
+                        button((click)="adjustPoints()",
+                            class="w-full px-4 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-[13px] font-medium transition-colors") 적용
+
+            //- Point Users List
+            div(class="bg-zinc-900 rounded-xl border border-zinc-800 overflow-hidden")
+                div(class="p-4 border-b border-zinc-800 flex items-center justify-between")
+                    h3(class="text-[14px] font-semibold text-white") 사용자 포인트 현황
+                    div(class="flex items-center gap-2")
+                        input([(ngModel)]="pointSearch", type="text", placeholder="사용자 ID 검색",
+                            (keyup.enter)="searchPoints()",
+                            class="bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-1 text-[13px] text-white placeholder-zinc-600 focus:outline-none focus:border-zinc-500 w-48")
+                        button((click)="searchPoints()",
+                            class="px-3 py-1 rounded-lg bg-zinc-700 hover:bg-zinc-600 text-[12px] text-zinc-300 transition-colors") 검색
+
+                table(class="w-full")
+                    thead
+                        tr(class="border-b border-zinc-800")
+                            th(class="px-4 py-3 text-left text-[11px] font-medium text-zinc-500") 사용자 ID
+                            th(class="px-4 py-3 text-right text-[11px] font-medium text-zinc-500") 잔액
+                            th(class="px-4 py-3 text-center text-[11px] font-medium text-zinc-500 w-32") 관리
+                    tbody
+                        tr(*ngIf="pointUsers.length === 0")
+                            td(colspan="3", class="px-4 py-8 text-center text-[12px] text-zinc-600") 등록된 사용자가 없습니다.
+                        tr(*ngFor="let u of pointUsers", class="border-b border-zinc-800/50 hover:bg-zinc-800/30")
+                            td(class="px-4 py-3 text-[13px] text-zinc-200") {{u.user_id}}
+                            td(class="px-4 py-3 text-right text-[13px] font-medium",
+                                [ngClass]="{'text-green-400': u.balance > 0, 'text-zinc-400': u.balance === 0, 'text-red-400': u.balance < 0}") {{u.balance || 0}}P
+                            td(class="px-4 py-3 text-center")
+                                div(class="flex items-center justify-center gap-2")
+                                    button((click)="viewHistory(u.user_id)",
+                                        class="text-[11px] text-blue-400 hover:text-blue-300") 내역
+                                    button((click)="quickAdjust(u.user_id)",
+                                        class="text-[11px] text-amber-400 hover:text-amber-300") 조정
+
+                div(*ngIf="pointTotal > 20", class="p-3 border-t border-zinc-800 flex items-center justify-center gap-2")
+                    button(*ngIf="pointPage > 1", (click)="pointPage = pointPage - 1; loadPoints(); service.render()",
+                        class="px-3 py-1 rounded bg-zinc-800 text-[12px] text-zinc-400 hover:text-white") 이전
+                    span(class="text-[12px] text-zinc-500") {{pointPage}} 페이지
+                    button(*ngIf="pointPage * 20 < pointTotal", (click)="pointPage = pointPage + 1; loadPoints(); service.render()",
+                        class="px-3 py-1 rounded bg-zinc-800 text-[12px] text-zinc-400 hover:text-white") 다음
+
+            //- Point History Modal
+            div(*ngIf="showHistory",
+                class="fixed inset-0 bg-black/60 flex items-center justify-center z-50",
+                (click)="closeHistory()")
+                div(class="bg-zinc-900 rounded-xl border border-zinc-700 w-full max-w-lg mx-4 max-h-[70vh] flex flex-col",
+                    (click)="$event.stopPropagation()")
+                    div(class="flex items-center justify-between px-5 py-4 border-b border-zinc-800")
+                        h3(class="text-[14px] font-semibold text-white") {{pointHistoryUser}} 포인트 내역
+                        button((click)="closeHistory()", class="text-zinc-400 hover:text-white text-lg") ✕
+                    div(class="flex-1 min-h-0 overflow-auto p-5")
+                        div(*ngIf="pointHistory.length === 0", class="text-center py-6")
+                            p(class="text-zinc-600 text-[12px]") 포인트 내역이 없습니다.
+                        div(class="space-y-2")
+                            div(*ngFor="let h of pointHistory",
+                                class="flex items-center justify-between p-3 rounded-lg bg-zinc-800/50")
+                                div
+                                    div(class="text-[13px] text-zinc-200") {{h.reason}}
+                                    div(class="text-[11px] text-zinc-500 mt-1") {{formatDateTime(h.created)}}
+                                div(class="text-right")
+                                    div(class="text-[13px] font-medium",
+                                        [ngClass]="{'text-green-400': h.amount > 0, 'text-red-400': h.amount < 0}") {{h.amount > 0 ? '+' : ''}}{{h.amount}}P
